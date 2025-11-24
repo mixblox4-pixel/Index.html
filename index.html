@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Jogo de Pintar</title>
+<style>
+    body {
+        margin: 0;
+        background: #f0f0f0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        font-family: Arial;
+    }
+
+    #toolbar {
+        background: #fff;
+        padding: 10px;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        border-bottom: 1px solid #ccc;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    #canvas {
+        background: #ffffff;
+        border: 2px solid #000;
+        margin-top: 10px;
+        touch-action: none; /* necessário para desenhar no celular */
+    }
+
+    input[type="color"], input[type="range"] {
+        cursor: pointer;
+    }
+
+    button {
+        padding: 8px 12px;
+        cursor: pointer;
+        border: none;
+        background: #444;
+        color: #fff;
+        border-radius: 5px;
+        transition: 0.2s;
+    }
+
+    button:hover {
+        background: #000;
+    }
+</style>
+</head>
+<body>
+
+<div id="toolbar">
+    <input type="color" id="colorPicker" value="#000000">
+    <input type="range" id="sizePicker" min="2" max="30" value="5">
+    <button id="clearBtn">Limpar</button>
+</div>
+
+<canvas id="canvas" width="400" height="500"></canvas>
+
+<script>
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+
+    let desenhando = false;
+    let cor = document.getElementById("colorPicker").value;
+    let tamanho = document.getElementById("sizePicker").value;
+
+    document.getElementById("colorPicker").oninput = e => cor = e.target.value;
+    document.getElementById("sizePicker").oninput = e => tamanho = e.target.value;
+
+    function posicao(evento) {
+        let rect = canvas.getBoundingClientRect();
+        let x, y;
+
+        if (evento.touches) {
+            x = evento.touches[0].clientX - rect.left;
+            y = evento.touches[0].clientY - rect.top;
+        } else {
+            x = evento.clientX - rect.left;
+            y = evento.clientY - rect.top;
+        }
+        return { x, y };
+    }
+
+    function iniciar(evento) {
+        desenhando = true;
+        const p = posicao(evento);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+    }
+
+    function desenhar(evento) {
+        if (!desenhando) return;
+        const p = posicao(evento);
+        ctx.lineTo(p.x, p.y);
+        ctx.strokeStyle = cor;
+        ctx.lineWidth = tamanho;
+        ctx.lineCap = "round";
+        ctx.stroke();
+    }
+
+    function parar() {
+        desenhando = false;
+    }
+
+    canvas.addEventListener("mousedown", iniciar);
+    canvas.addEventListener("mousemove", desenhar);
+    canvas.addEventListener("mouseup", parar);
+    canvas.addEventListener("mouseout", parar);
+
+    canvas.addEventListener("touchstart", iniciar);
+    canvas.addEventListener("touchmove", desenhar);
+    canvas.addEventListener("touchend", parar);
+
+    document.getElementById("clearBtn").onclick = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    };
+</script>
+
+</body>
+</html>
